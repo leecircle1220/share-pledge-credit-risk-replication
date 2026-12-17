@@ -1,0 +1,3 @@
+2026-12-13 15:30:51,657 WARNING [check_manual] 沒有 distress_events_manual.csv：hazard 只能用市場法（Merton PD）定義；範本見 distress_events_TEMPLATE.csv
+2026-12-13 15:30:51,661 INFO [check_manual] crash_events.csv：7 列
+2026-12-13 15:30:51,661 INFO [check_manual] 人工檔案檢查通過

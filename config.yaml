@@ -1,0 +1,159 @@
+# 題目 E：董監股權質押與信用風險（斷頭價距離）
+# 所有期間、路徑、資料來源網址、假設參數與分析設定集中在這裡。程式不寫死任何數字。
+# 標「未實測」的網址：路線 A（公開資料）的下載程式未經實測；報告結果使用 TEJ（路線 B）。
+
+sample:
+  start_month: "2010-01"        # 分析期間起點（質押分批追蹤需要 burn-in，下載從 burn_in_start 開始）
+  burn_in_start: "2009-01"      # 資料起點；2009 年只用來推估既有質押的設質價格，以及 12 個月報酬、波動度等落後變數
+  end_month: "2025-12"          # 資料終點；違約結果視窗（未來 12 個月）在 2024-12 之後不完整，build_firm_month 設為缺值
+  markets: [TWSE, TPEx]         # 樣本市場：[TWSE]＝只做上市、[TPEx]＝只做上櫃、[TWSE, TPEx]＝兩者（主樣本）
+                                #   影響下載範圍（行情、董監持股、財報）與分析主檔；以逐月市場別篩選，上櫃轉上市的公司只算上市期間
+  exclude_industries: [金融保險業, 金融業, 存託憑證]   # 金融業負債結構不適用 Merton DD
+
+paths:
+  raw: data/raw
+  manual: data/manual
+  intermediate: data/intermediate
+  final: data/final
+  logs: output/logs
+  tables: output/tables
+  figures: output/figures
+
+# ---------------------------------------------------------------- 資料來源（公開替代 TEJ）
+sources:
+  sleep_seconds: 3                       # 證交所、公開資訊觀測站對連續請求會封鎖 IP，請勿調低
+  twse_daily_all: "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX"          # 上市每日收盤行情（全部），date=YYYYMMDD&type=ALLBUT0999
+  twse_ex_rights: "https://www.twse.com.tw/rwd/zh/exRight/TWT49U"                 # 上市除權除息計算結果表
+  twse_index_hist: "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST"          # 加權指數歷史（月），date=YYYYMM01
+  tpex_daily_all: "https://www.tpex.org.tw/www/zh-tw/afterTrading/otc"           # 上櫃每日收盤行情（2024 新版網站，未實測）
+  tpex_daily_legacy: "https://www.tpex.org.tw/web/stock/aftertrading/otc_quotes_no1430/stk_wn1430_result.php"  # 舊版（未實測）
+  twse_company: "https://openapi.twse.com.tw/v1/opendata/t187ap03_L"            # 上市公司基本資料（只有現在上市的公司）
+  tpex_company: "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O"          # 上櫃公司基本資料
+  twse_delisted: "https://www.twse.com.tw/rwd/zh/company/suspendListing"         # 終止上市公司（未實測）
+  mops_base: "https://mopsov.twse.com.tw/mops/web"                               # 公開資訊觀測站（舊版介面，2025 起新版為 mops.twse.com.tw/mops/#/web/...）
+  mops_pledge_endpoint: "ajax_stapap1"     # 董監事持股餘額明細（每月、逐公司）；端點名稱未實測
+  mops_bs_endpoint: "ajax_t163sb05"        # 資產負債表彙總（逐季、逐市場）
+  mops_is_endpoint: "ajax_t163sb04"        # 綜合損益表彙總
+  fsc_pledge_monthly: "https://www.fsc.gov.tw"   # 金管會每月新聞稿「上市（櫃）公司 X 年 X 月份董事監察人持股異動及設解質情形」，總量核對用
+  rf_file: data/manual/rf_monthly.csv           # 無風險利率（月、年化小數）；央行一年期定存牌告或 91 天期國庫券，手動整理
+
+# ---------------------------------------------------------------- 質押借款條件（無公開逐筆資料，用假設＋敏感度）
+pledge_terms:
+  ltv: 0.60                 # 質押成數：借款／設質時擔保品市值
+  maintenance: 1.30         # 維持率門檻：擔保品市值／借款低於此值即追繳
+  ltv_grid: [0.50, 0.60, 0.70]
+  maintenance_grid: [1.20, 1.30, 1.40]
+  reference_price: avg      # 設質參考價：avg＝設質當月平均收盤價（調整後）；end＝月底
+  release_rule: proportional   # 解質沖銷規則：proportional／fifo／lifo（穩健性）
+  initial_lookback_months: 12  # 樣本第一個月已存在的質押：以前 12 個月平均價推估設質價
+  near_call_band: 0.20         # 「接近斷頭」：現價距追繳價 20% 以內
+  breach_resolution: topup_cure  # 跌破後的處理（主結果 topup_cure）：新增設質先補跌破批次、解質先沖銷跌破批次、
+                               #   連續 cure_months 個月跌破未沖銷則以現價重設；none＝維持原追繳價直到解質（穩健性）
+  cure_months: 3
+  topup_target: null           # 補繳後的維持率；null＝1／ltv（回到設質時的水準）
+
+# ---------------------------------------------------------------- 違約距離
+merton:
+  T: 1.0
+  drift: past_return        # past_return：過去 12 個月股票報酬（Bharath–Shumway）；rf：無風險利率
+  vol_window_days: 250
+  default_point: "current + 0.5*noncurrent"   # Bharath–Shumway：短期負債＋0.5×長期負債
+  report_lag_months: {Q1: 2, Q2: 2, Q3: 2, Q4: 3}   # 財報公告落後（5/15、8/14、11/14、3/31）
+
+# ---------------------------------------------------------------- 財務危機事件
+distress:
+  manual_file: data/manual/distress_events_manual.csv   # 人工整理的重訊事件；clean_events.py 與自動下載的名單合併成 data/intermediate/distress_events.csv
+  strict_types: [下市_非合併, 聲請重整, 跳票退票, 銀行團紓困_債務協商, 破產, 財務吃緊停工]
+  broad_types: [下市_非合併, 聲請重整, 跳票退票, 銀行團紓困_債務協商, 破產, 財務吃緊停工, 全額交割, 停止買賣, 淨值為負, 繼續經營疑慮]
+  horizon_months: 12
+  market_based_pd: 0.05     # 市場法定義：Merton PD 首次超過 5%（事件數太少時的替代）
+
+# ---------------------------------------------------------------- 股災事件（自動偵測＋人工核對）
+crashes:
+  file: data/manual/crash_events.csv
+  detect_drawdown: -0.15    # 加權指數從前 6 個月高點回落超過 15% 的第一個月
+  detect_lookback: 6
+  min_gap_months: 18        # 兩次事件至少相隔
+  window: [-12, 12]
+  ref: -1
+  exposure: near_call_shout     # 事件前一月：距斷頭 20% 內的質押股數／流通股數（標準化）
+  exposure_alt: [pledge_shout, pred_breach_shout]
+  outcomes: [dd, log_mcap, insider_shout, pledge_shout]
+  controls: [beta, log_mcap, leverage, sigma_e, ret_12m]   # 事件前一月衡量，與每個事件時間虛擬變數交乘
+  control_pledge_level: true    # 曝險為斷頭變數時，另控制 質押比率 × 事件時間，分離「斷頭」與「質押本身」
+  placebo_shift: -13            # 假事件：真實股災前 13 個月（窗口 [−12, 12] 在股災前一個月結束）
+  match_bins: [5, 5, 3]         # 配對版：事件前 1–6 月報酬、7–12 月報酬、市值的分位數；設為 null 則不做配對版
+
+# ---------------------------------------------------------------- 分析
+analysis:
+  seed: 20261128
+  horizons: [1, 3, 6, 12]
+  dmc_bins: [-.inf, 0.0, 0.10, 0.25, .inf]    # 斷頭價距離分組（log(P/P_call)）：已跌破、0–10%、10–25%、25% 以上
+  controls: [log_mcap, leverage, sigma_e, ret_12m, roa, cash_ta, illiq]
+  hazard:
+    oos_start_year: 2016
+    baseline: [dd, log_mcap, ret_12m_ex, sigma_e, leverage, roa, cash_ta]
+    augmented_add: [pledge_ratio, near_call_shout, breach_shout, breach_max6]
+    bootstrap_reps: 499
+  stress:
+    market_shocks: [-0.10, -0.20, -0.30, -0.40]
+    fire_sale_rounds: 3
+    impact_lambda: 0.5      # 價格衝擊：Δp = −λ × 強制賣出股數／月成交量（第二輪擔保品螺旋），上限 50%
+    impact_lambda_grid: [0.25, 0.5, 1.0]   # 賤賣參數 λ 的敏感度（主結果為 impact_lambda）
+    vol_multiplier_grid: [1.0, 1.5]       # 壓力波動度：股災時個股波動度上升，σ 放大倍數（1＝事前波動度）
+    liquidation_share: 0.5  # 跌破追繳線的擔保品中，被實際處分的比例（其餘假設補擔保或展延）
+    as_of: latest           # 壓力測試基準月；latest＝面板最後一個月
+  contagion:
+    outcome: d_dd_f3        # 月資料無法精確對齊斷頭與賣壓的時點，看未來 3 個月的 ΔDD
+    placebo_lead: 6         # 安慰劑：6 個月後才發生的同儕斷頭（在結果窗口之外）
+
+# ---------------------------------------------------------------- TEJ（路線 B：取代 01 下載與 02 清理）
+# TEJ NEXT 手動匯出的 CSV 放在 data/raw/tej/（UTF-8 含 BOM；請勿用 Excel 開啟後存檔，會刪掉代碼前導 0）。
+# 右邊是 TEJ 匯出檔的欄名（已依 TEJ NEXT 匯出檔表頭核對）；欄名前後空白在讀入時去掉。
+# 單位：股數為千股、金額為千元，import_tej.py 一律換成「股」與「元」（財報維持千元，與 merton_dd.py 一致）。
+tej:
+  pledge:          # TEJ Company「董監事持股狀況」逐人逐月，含大股東與經理人；持股人姓名以「_」開頭的是合計列
+    file: tej_pledge.csv
+    columns: {firm: 公司代碼, month: 年月日, holder_display: 持股人姓名, holder: 持有人全名, role: 身份別,
+              category: 類別代碼, id_code: 身份代碼, shares_held: 總持股, shares_pledged: 總質押}
+    keep_categories: ["1", "8"]      # 1＝董事、監察人（含獨立董事、法人董事）；8＝法人代表人。2＝大股東、3＝經理人不納入
+    unit_multiplier: 1000            # 千股 → 股
+    chunksize: 2000000               # 分段讀取，降低記憶體需求（1.3 GB 檔）
+  prices:          # TEJ「股價（日）」未調整，一年一檔
+    files: "tej_prices_[0-9][0-9][0-9][0-9].csv"   # 每年一檔；不含 tej_prices_adj.csv
+    columns: {firm: 證券代碼, name: 名稱, date: 年月日, close: 收盤價(元), volume: 成交量(千股), value: 成交值(千元),
+              shares_out: 流通在外股數(千股)}
+    price_limit_change: "2015-06-01"   # 漲跌幅限制由 7% 放寬為 10% 的日期；超過限制的日報酬視為調整誤差，設為缺值
+  prices_adj:      # TEJ「調整股價（月）」：含現金股利與除權還原，用來算月報酬（總報酬）
+    file: tej_prices_adj.csv
+    columns: {firm: 證券代碼, month: 年月, close_adj: 收盤價(元)_月}
+  capital:         # TEJ「增減資」：股票股利、減資、面額變更 → 股數調整因子 share_factor
+    file: tej_capital.csv
+    columns: {firm: 公司, date: 除權日, total_shares: 總股數(仟股), stock_div: 盈餘增資(仟股), reserve_div: 公積增資(仟股),
+              reduction: 減資(仟股), par_shares: 變更股票面額股數(仟股), stock_div_rate: 盈餘配股率 %,
+              reserve_div_rate: 公積配股率 %, reduction_rate: 減資率 %, par_ratio: 變更股票面額換股率}
+  financials:      # TEJ IFRS「資產負債表」單季（千元）；「公司簡稱」欄其實是證券代碼
+    file: tej_financials.csv
+    columns: {firm: 公司簡稱, ym: 年/月, cash: 現金及約當現金, total_assets: 資產總額, current_liab: 流動負債,
+              noncurrent_liab: 非流動負債, total_liab: 負債總額, equity: 股東權益總額, common_stock: 普通股股本, par: 面額}
+  netincome:       # TEJ IFRS「歸屬母公司淨利（損）」年初至今累計（千元）→ 近四季
+    file: tej_netincome.csv
+    columns: {firm: 公司, ym: 年/月, ni_cum: 歸屬母公司淨利（損）}
+  info:            # TEJ Company 公司基本資料（現況）；逐月市場別由上市日、變更市場紀錄與下市日回推
+    file: tej_company.csv
+    columns: {firm: 公司代碼, name: 名稱, name_full: 公司中文全稱, market_now: 上市別, industry: TSE產業名,
+              industry_old: TSE舊產業名, first_date: 首次掛牌日期, first_market: 首次掛牌市場, delist_date: 下市日期,
+              chg1_date: 前一次變更市場日期, chg1: 前一次變更市場, chg2_date: 前二次變更市場日期, chg2: 前二次變更市場,
+              chg3_date: 前三次變更市場日期, chg3: 前三次變更市場, crisis_date: 危機發生日, crisis_class: 危機事件大類別,
+              crisis_type: 危機事件類別, ft1: 全額交割起日(一), ft2: 全額交割起日(二), ft3: 全額交割起日(三)}
+  market:
+    file: tej_market.csv
+    columns: {month: 年月, mkt_close: 收盤價(元)}           # 加權指數（Y9999）月收盤
+  rf:
+    file: tej_rf.csv
+    columns: {month: 年月, rf: 五大銀行平均_一年期定存_固定(%)}
+  distress:        # 公司基本資料只保留「最新一筆」危機事件，因此另以全額交割日與下市日補充
+    y_type_map: {C: 跳票退票, D: 破產, G: 銀行團紓困_債務協商, H: 聲請重整, N: 下市_非合併, S: 財務吃緊停工,
+                 E: 繼續經營疑慮, Z: 淨值為負}     # 只用 Y 類（財務危機）；Q 類（重大財務事件）不當成危機
+    delisting_window_years: 3        # 上市櫃公司下市前 3 年內有全額交割、Y 類危機或下列 Q 類事件 → 下市_非合併；否則視為合併等非財務下市
+    delisting_q_types: ["F", "#", "O"]   # F 疑似掏空、# 財報未出具或遲交、O 虧損達實收資本額二分之一

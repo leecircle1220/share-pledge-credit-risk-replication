@@ -1,0 +1,5 @@
+2026-12-13 15:41:23,799 INFO [hazard] 樣本外預測力：
+definition  n_obs  n_event_months_oos  n_event_firms_oos  n_event_firms_all  insample_wald_p_added  auc_base  auc_aug  brier_base  brier_aug  top10_capture_base  top10_capture_aug  auc_diff      lo     hi  p_one_sided
+    strict 174103                 464                 49                 66                   0.00    0.8040   0.7987      0.0026     0.0026              0.5711             0.5625   -0.0054 -0.0176 0.0094       0.8156
+     broad 153570                1241                116                173                   0.03    0.8690   0.8672      0.0073     0.0073              0.7236             0.7147   -0.0019 -0.0056 0.0017       0.8457
+        pd  82055                2815                279                947                   0.00    0.8589   0.8601      0.0320     0.0320              0.5240             0.5247    0.0012 -0.0002 0.0027       0.0461

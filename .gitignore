@@ -1,0 +1,34 @@
+# ---------------------------------------------------------------------------
+# TEJ 為訂閱授權資料，不得公開散布。原始匯出檔與任何公司／董監層級的衍生檔都不進 git。
+# data/ 採「預設全部排除、逐項放行」，新放進去的檔案不會被誤傳。
+# ---------------------------------------------------------------------------
+data/**
+!data/**/
+!data/raw/.gitkeep
+!data/raw/MANUAL_DOWNLOAD.md
+!data/intermediate/.gitkeep
+!data/final/.gitkeep
+!data/manual/crash_events.csv
+!data/manual/*_TEMPLATE.csv
+
+# 公司 × 月的模型預測值（由 TEJ 衍生，含公司代號與財務危機旗標）
+output/tables/hazard_oos_predictions.csv
+output/robustness_*/hazard_oos_predictions.csv
+
+# 模擬資料（約 280 MB），python main.py --selftest 可重新產生
+output/selftest/data/
+
+# TEJ 匯出檔若誤放到其他位置也排除
+**/tej_*.csv
+**/tej_*.xlsx
+*.xlsx
+*.parquet
+*.pkl
+*.zip
+
+# 環境與系統檔
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.env

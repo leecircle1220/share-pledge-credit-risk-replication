@@ -1,0 +1,29 @@
+2026-12-02 15:09:59,197 INFO [import_tej] 上市櫃期間下市 477 家：財務因素 186、非財務（多為合併、私有化）291；清單見 tej_delisting_review.csv
+2026-12-02 15:09:59,200 INFO [import_tej] firm_info：3535 家；危機事件 1484 筆，類型：{'全額交割': 608, '下市_非財務': 291, '下市_非合併': 206, '繼續經營疑慮': 151, '淨值為負': 90, '跳票退票': 53, '銀行團紓困_債務協商': 27, '聲請重整': 27, '破產': 25, '財務吃緊停工': 6}（寫到 data/intermediate/distress_events_tej.csv，再由 clean_events.py 合併）
+2026-12-02 15:09:59,212 INFO [import_tej] market_monthly：204 個月，2009-01 到 2025-12；無風險利率缺 0 個月
+2026-12-02 15:10:00,364 INFO [import_tej] financials_quarterly：138102 公司季，2008Q1 到 2026Q3；近四季淨利缺值 10.0%
+2026-12-02 15:10:01,315 INFO [import_tej] tej_prices_2009.csv：372044 列
+2026-12-02 15:10:01,936 INFO [import_tej] tej_prices_2010.csv：388908 列
+2026-12-02 15:10:02,668 INFO [import_tej] tej_prices_2011.csv：404676 列
+2026-12-02 15:10:03,467 INFO [import_tej] tej_prices_2012.csv：422416 列
+2026-12-02 15:10:04,206 INFO [import_tej] tej_prices_2013.csv：426123 列
+2026-12-02 15:10:05,021 INFO [import_tej] tej_prices_2014.csv：439321 列
+2026-12-02 15:10:05,757 INFO [import_tej] tej_prices_2015.csv：449845 列
+2026-12-02 15:10:06,454 INFO [import_tej] tej_prices_2016.csv：458213 列
+2026-12-02 15:10:07,339 INFO [import_tej] tej_prices_2017.csv：468459 列
+2026-12-02 15:10:08,075 INFO [import_tej] tej_prices_2018.csv：476580 列
+2026-12-02 15:10:08,846 INFO [import_tej] tej_prices_2019.csv：470987 列
+2026-12-02 15:10:09,736 INFO [import_tej] tej_prices_2020.csv：482099 列
+2026-12-02 15:10:10,516 INFO [import_tej] tej_prices_2021.csv：490446 列
+2026-12-02 15:10:11,324 INFO [import_tej] tej_prices_2022.csv：506471 列
+2026-12-02 15:10:12,136 INFO [import_tej] tej_prices_2023.csv：502846 列
+2026-12-02 15:10:12,981 INFO [import_tej] tej_prices_2024.csv：525376 列
+2026-12-02 15:10:13,872 INFO [import_tej] tej_prices_2025.csv：547136 列
+2026-12-02 15:10:15,167 INFO [import_tej] 股數調整事件 7180 筆（股票股利、減資、面額變更）
+2026-12-02 15:10:16,371 INFO [import_tej] 股數調整事件對到交易日 5644 筆（其中 18 筆停止交易超過 120 天後才恢復）；略過：掛牌前 1023、最後交易日後 171、不在股價檔 338
+2026-12-02 15:10:17,603 INFO [import_tej] 日報酬超過漲跌幅限制而設為缺值：28171 / 7537761（0.374%）
+2026-12-02 15:10:22,819 INFO [import_tej] prices_monthly：326491 公司月（排除非上市櫃月份 57509），2118 家；月報酬缺值 0.57%
+2026-12-02 15:10:40,289 INFO [import_tej] 董監質押：原始 14140077 列 → 董監與法人代表 4691800 列 → 法人董事多席去重後 4233638 列
+2026-12-02 15:10:40,313 WARNING [import_tej] 質押股數大於總持股 5 列，質押截為總持股
+2026-12-02 15:10:48,961 INFO [import_tej] 只留上市櫃期間：4233638 → 3377301 列，2126 家公司，2009-01 到 2025-12
+2026-12-02 15:10:51,160 INFO [import_tej] TEJ 匯入完成

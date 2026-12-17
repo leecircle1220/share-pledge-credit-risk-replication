@@ -1,0 +1,12 @@
+code/04_analysis/contagion.py:39: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  p["ind_month"] = p["industry"].astype(str) + "_" + p["month"]
+code/04_analysis/contagion.py:40: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  p["pledge_shout_z"] = standardize(p["pledge_shout"])
+2026-12-13 15:42:06,402 INFO [contagion] 傳染效果：
+peer_level             term    coef     se      p   nobs      n_clusters
+     group      peer_breach  0.0375 0.0589 0.5241 125935 [np.int64(361)]
+     group    peer_x_pledge -0.0048 0.0255 0.8491 125935 [np.int64(361)]
+     group peer_breach_lead -0.1501 0.0558 0.0075 125935 [np.int64(361)]
+  industry      peer_breach -0.6327 0.3436 0.0749 282409  [np.int64(33)]
+  industry    peer_x_pledge  0.2736 0.1058 0.0144 282409  [np.int64(33)]
+  industry peer_breach_lead -1.1632 0.3400 0.0017 282409  [np.int64(33)]

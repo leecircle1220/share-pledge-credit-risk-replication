@@ -1,0 +1,20 @@
+{
+  "00_unit_estimators": 1.7,
+  "00_unit_call_prob": 0.5,
+  "00_unit_margin_call": 0.3,
+  "00_unit_merton_dd": 0.5,
+  "00_simulate": 3.1,
+  "03_margin_call": 68.1,
+  "03_merton_dd": 1.8,
+  "03_links": 0.6,
+  "03_firm_month": 4.2,
+  "04_call_prob_validation": 1.2,
+  "04_panel_fe": 10.3,
+  "04_crash_event_study": 89.6,
+  "04_hazard_ews": 11.6,
+  "04_collateral_stress": 22.6,
+  "04_contagion": 1.5,
+  "05_tables_figures": 1.1,
+  "06_check_selftest": 0.3,
+  "total": 219.0
+}

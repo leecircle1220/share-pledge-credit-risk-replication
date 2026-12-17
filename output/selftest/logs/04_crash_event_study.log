@@ -1,0 +1,63 @@
+2026-12-12 23:21:09,205 INFO [crash_es] 股災事件（人工清單）：
+  month label  use verified
+2011-08  模擬股災    1       模擬
+2015-08  模擬股災    1       模擬
+2020-03  模擬股災    1       模擬
+2022-06  模擬股災    1       模擬
+2025-04  模擬股災    1       模擬
+code/04_analysis/crash_event_study.py:122: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  p["pred_breach_shout"] = np.nan
+2026-12-12 23:21:09,210 INFO [crash_es] 事件 2011-08：市場跌幅 20.7%，預測跌破股數占比平均 0.513%
+2026-12-12 23:21:09,213 INFO [crash_es] 事件 2015-08：市場跌幅 21.0%，預測跌破股數占比平均 0.147%
+2026-12-12 23:21:09,216 INFO [crash_es] 事件 2020-03：市場跌幅 25.2%，預測跌破股數占比平均 0.306%
+2026-12-12 23:21:09,219 INFO [crash_es] 事件 2022-06：市場跌幅 19.4%，預測跌破股數占比平均 0.114%
+2026-12-12 23:21:09,221 INFO [crash_es] 事件 2025-04：市場跌幅 16.0%，預測跌破股數占比平均 0.077%
+code/04_analysis/crash_event_study.py:137: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  p["pre_stratum"] = add_strata(p, [E - 1 for E in E_list] + [P - 1 for P in P_list], bins, px_full=px_full)
+2026-12-12 23:21:09,565 INFO [crash_es] 配對格：事件前 1–6 月報酬 5 分位 × 7–12 月報酬 5 分位 × 市值 3 分位；有格的事件前公司 4467 家次
+2026-12-12 23:22:37,827 INFO [crash_es] 合併後期係數（曝險已標準化；ddd＝股災相對平常時期的額外效果）：
+      outcome          exposure             design    coef     se      p  pretrend_p
+           dd   near_call_shout         crash_only -0.2406 0.0464 0.0000      0.0039
+           dd   near_call_shout                ddd -0.1833 0.0442 0.0000      0.1911
+           dd   near_call_shout crash_only_matched -0.1695 0.0397 0.0000      0.0151
+           dd   near_call_shout        ddd_matched -0.1640 0.0453 0.0003      0.0711
+           dd      pledge_shout         crash_only -0.1584 0.0509 0.0019      0.6397
+           dd      pledge_shout                ddd -0.1205 0.0532 0.0238      0.4234
+           dd      pledge_shout crash_only_matched -0.1846 0.0437 0.0000      0.2172
+           dd      pledge_shout        ddd_matched -0.1551 0.0499 0.0020      0.3346
+           dd pred_breach_shout         crash_only -0.1937 0.0478 0.0001      0.1238
+           dd pred_breach_shout                ddd -0.1762 0.0544 0.0013      0.0087
+           dd pred_breach_shout crash_only_matched -0.1461 0.0435 0.0008      0.0752
+           dd pred_breach_shout        ddd_matched -0.1675 0.0570 0.0034      0.0019
+     log_mcap   near_call_shout         crash_only -0.0506 0.0108 0.0000      0.0000
+     log_mcap   near_call_shout                ddd -0.0391 0.0097 0.0001      0.0969
+     log_mcap   near_call_shout crash_only_matched -0.0413 0.0097 0.0000      0.0028
+     log_mcap   near_call_shout        ddd_matched -0.0376 0.0096 0.0001      0.0637
+     log_mcap      pledge_shout         crash_only -0.0313 0.0079 0.0001      0.9823
+     log_mcap      pledge_shout                ddd -0.0311 0.0079 0.0001      0.7249
+     log_mcap      pledge_shout crash_only_matched -0.0351 0.0071 0.0000      0.9643
+     log_mcap      pledge_shout        ddd_matched -0.0364 0.0079 0.0000      0.0564
+     log_mcap pred_breach_shout         crash_only -0.0479 0.0106 0.0000      0.0000
+     log_mcap pred_breach_shout                ddd -0.0394 0.0113 0.0005      0.0253
+     log_mcap pred_breach_shout crash_only_matched -0.0414 0.0099 0.0000      0.0208
+     log_mcap pred_breach_shout        ddd_matched -0.0386 0.0113 0.0007      0.0129
+insider_shout   near_call_shout         crash_only -0.0050 0.0006 0.0000      0.5473
+insider_shout   near_call_shout                ddd -0.0041 0.0006 0.0000      0.0283
+insider_shout   near_call_shout crash_only_matched -0.0050 0.0005 0.0000      0.5007
+insider_shout   near_call_shout        ddd_matched -0.0041 0.0005 0.0000      0.0275
+insider_shout      pledge_shout         crash_only -0.0051 0.0006 0.0000      0.2315
+insider_shout      pledge_shout                ddd -0.0045 0.0006 0.0000      0.0054
+insider_shout      pledge_shout crash_only_matched -0.0053 0.0005 0.0000      0.0008
+insider_shout      pledge_shout        ddd_matched -0.0047 0.0005 0.0000      0.0001
+insider_shout pred_breach_shout         crash_only -0.0049 0.0007 0.0000      0.4849
+insider_shout pred_breach_shout                ddd -0.0046 0.0007 0.0000      0.0002
+insider_shout pred_breach_shout crash_only_matched -0.0047 0.0006 0.0000      0.2001
+insider_shout pred_breach_shout        ddd_matched -0.0046 0.0006 0.0000      0.0001
+ pledge_shout   near_call_shout         crash_only -0.0072 0.0006 0.0000      0.1402
+ pledge_shout   near_call_shout                ddd -0.0061 0.0009 0.0000      0.1299
+ pledge_shout   near_call_shout crash_only_matched -0.0073 0.0005 0.0000      0.0396
+ pledge_shout   near_call_shout        ddd_matched -0.0062 0.0008 0.0000      0.0987
+ pledge_shout pred_breach_shout         crash_only -0.0069 0.0006 0.0000      0.0234
+ pledge_shout pred_breach_shout                ddd -0.0067 0.0008 0.0000      0.0312
+ pledge_shout pred_breach_shout crash_only_matched -0.0071 0.0005 0.0000      0.0078
+ pledge_shout pred_breach_shout        ddd_matched -0.0069 0.0008 0.0000      0.0037

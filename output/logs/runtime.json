@@ -1,0 +1,15 @@
+{
+  "01_check_manual": 0.3,
+  "03_margin_call": 136.2,
+  "03_merton_dd": 4.1,
+  "03_links": 5.4,
+  "03_firm_month": 16.0,
+  "04_call_prob_validation": 2.5,
+  "04_panel_fe": 48.1,
+  "04_crash_event_study": 344.9,
+  "04_hazard_ews": 75.1,
+  "04_collateral_stress": 37.1,
+  "04_contagion": 5.4,
+  "05_tables_figures": 3.1,
+  "total": 678.2
+}

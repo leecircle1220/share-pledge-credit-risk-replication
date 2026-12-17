@@ -1,0 +1,62 @@
+code/03_construct/build_firm_month.py:104: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  p[c.replace("breach_if_", "pbr_")] = p[c] / so          # 若再跌 x% 會跌破的股數／流通股數
+code/03_construct/build_firm_month.py:105: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  p["breach_to_volume"] = np.where(p["volume"] > 0, p["breach"] / p["volume"], 0.0)
+code/03_construct/build_firm_month.py:108: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  p["breach_max6"] = pd.concat([p["breach_shout"], lags], axis=1).max(axis=1)
+code/03_construct/build_firm_month.py:111: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  p["dmc_bin"] = pd.cut(p["dmc_wavg"], bins=[float(b) for b in bins], labels=labels, right=False).astype(object)
+code/03_construct/build_firm_month.py:116: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  p["log_mcap"] = np.log(p["E"])
+code/03_construct/build_firm_month.py:117: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  p["leverage"] = p["F"] / (p["E"] + p["F"])
+code/03_construct/build_firm_month.py:118: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  p["roa"] = p["net_income_ttm"] / p["total_assets"]
+code/03_construct/build_firm_month.py:119: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  p["cash_ta"] = p["cash"] / p["total_assets"]
+code/03_construct/build_firm_month.py:123: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  p["ret_12m_ex"] = p["ret_12m"] - p["mkt_12m"]
+code/03_construct/build_firm_month.py:124: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  p["beta"] = rolling_beta(p).reindex(p.index)
+code/03_construct/build_firm_month.py:125: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  p["d_insider_shout"] = p["insider_shout"] - lead(p, "insider_shout", -1)
+code/03_construct/build_firm_month.py:126: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  p["d_pledge_shout"] = p["pledge_shout"] - lead(p, "pledge_shout", -1)
+code/03_construct/build_firm_month.py:130: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  p[f"dd_f{h}"] = lead(p, "dd", h)
+code/03_construct/build_firm_month.py:131: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  p[f"d_dd_f{h}"] = p[f"dd_f{h}"] - p["dd"]
+code/03_construct/build_firm_month.py:130: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  p[f"dd_f{h}"] = lead(p, "dd", h)
+code/03_construct/build_firm_month.py:131: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  p[f"d_dd_f{h}"] = p[f"dd_f{h}"] - p["dd"]
+code/03_construct/build_firm_month.py:130: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  p[f"dd_f{h}"] = lead(p, "dd", h)
+code/03_construct/build_firm_month.py:131: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  p[f"d_dd_f{h}"] = p[f"dd_f{h}"] - p["dd"]
+code/03_construct/build_firm_month.py:130: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  p[f"dd_f{h}"] = lead(p, "dd", h)
+code/03_construct/build_firm_month.py:131: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  p[f"d_dd_f{h}"] = p[f"dd_f{h}"] - p["dd"]
+code/03_construct/build_firm_month.py:132: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  p["d_dd"] = p["dd"] - lead(p, "dd", -1)
+code/03_construct/build_firm_month.py:51: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  panel[f"alive_{label}"] = (te.isna() | (panel["t"] < te)).astype(int)
+code/03_construct/build_firm_month.py:52: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  panel[f"distress_{label}_f{H}"] = ((te > panel["t"]) & (te <= panel["t"] + H)).astype(float).mask(censored)
+code/03_construct/build_firm_month.py:51: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  panel[f"alive_{label}"] = (te.isna() | (panel["t"] < te)).astype(int)
+code/03_construct/build_firm_month.py:52: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  panel[f"distress_{label}_f{H}"] = ((te > panel["t"]) & (te <= panel["t"] + H)).astype(float).mask(censored)
+code/03_construct/build_firm_month.py:56: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  panel["alive_pd"] = (te.isna() | (panel["t"] < te)).astype(int)
+code/03_construct/build_firm_month.py:57: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  panel[f"distress_pd_f{H}"] = ((te > panel["t"]) & (te <= panel["t"] + H)).astype(float).mask(censored)
+code/03_construct/build_firm_month.py:136: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  p["year"] = p["month"].str[:4].astype(int)
+2026-12-13 15:33:33,208 INFO [firm_month] 寫出 data/final/firm_month_panel.csv：302755 公司月、2054 家公司、2010-01 到 2025-12
+2026-12-13 15:33:33,209 INFO [firm_month] 有質押公司月 33.3%；接近斷頭（20% 內）12.3%；已跌破 2.5%
+2026-12-13 15:33:33,211 INFO [firm_month] 違約結果視窗不完整（右設限）：2025-01 到 2025-12 的 22071 公司月不進 hazard 模型
+2026-12-13 15:33:33,268 INFO [firm_month] 財務危機（strict）：未來 12 個月內發生的公司月 699（0.25%），事件公司 67 家
+2026-12-13 15:33:33,340 INFO [firm_month] 財務危機（broad）：未來 12 個月內發生的公司月 1969（0.80%），事件公司 173 家
+2026-12-13 15:33:33,379 INFO [firm_month] 財務危機（pd）：未來 12 個月內發生的公司月 11108（7.53%），事件公司 1016 家
